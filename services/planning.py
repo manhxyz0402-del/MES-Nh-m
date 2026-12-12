@@ -293,6 +293,7 @@ def assign_worker(ma_lsx, ma_tram, ma_nv, ma_ca, ngay):
             "INSERT OR REPLACE INTO phan_cong (ma_lsx, ma_tram, ma_nv, ma_ca, ngay)"
             " VALUES (?,?,?,?,?)",
             (ma_lsx, ma_tram, ma_nv, ma_ca, ngay)
+        )
 
 
 # HÀM 10: auto_assign
