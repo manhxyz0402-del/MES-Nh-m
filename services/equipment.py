@@ -1,12 +1,14 @@
 """M5 Thiết bị."""
-from db.database import query_df, transaction
+from db.database import execute, query_df, transaction
 from services.common import now_str, to_dt
 
-def record_downtime(ma_tram, ly_do, bat_dau, ket_thuc=None):
-    with transaction() as c:
-        c.execute("""INSERT INTO su_co_thiet_bi (ma_tram, ly_do, bat_dau, ket_thuc)
-                     VALUES (?, ?, ?, ?)""",
-                  (ma_tram, ly_do, bat_dau, ket_thuc))
+def record_downtime(ma_tb, bat_dau, ket_thuc, ma_nguyen_nhan, ma_lsx=None, ghi_chu=None):
+    """Ghi một lần dừng máy; thời điểm kết thúc phải sau thời điểm bắt đầu."""
+    if to_dt(ket_thuc) <= to_dt(bat_dau):
+        raise ValueError("Thời điểm kết thúc dừng máy phải sau thời điểm bắt đầu")
+    return execute("""INSERT INTO dung_may (ma_tb, ma_lsx, thoi_diem_bat_dau, thoi_diem_ket_thuc,
+                      ma_nguyen_nhan, ghi_chu) VALUES (?,?,?,?,?,?)""",
+                   (ma_tb, ma_lsx, bat_dau, ket_thuc, ma_nguyen_nhan, ghi_chu))
 
 def downtime_summary():
     return query_df("""
