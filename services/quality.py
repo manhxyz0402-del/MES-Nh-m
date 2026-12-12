@@ -33,8 +33,3 @@ def quality_alerts(threshold=0.05):
     df = defect_rate_by_station()
     return df[df.ty_le_loi > threshold]
 
-def quality_alerts(nguong_pct=5.0):
-    df = defect_rate_by_station()
-    if df.empty:
-        return df
-    return df[df["ty_le_loi_pct"] >= nguong_pct].reset_index(drop=True)
