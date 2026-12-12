@@ -183,14 +183,14 @@ def schedule_orders(rule, start_day, orders=None):
             plan.append({
                 "thu_tu": seq, "ma_lsx": o.ma_lsx, "ma_tram": s,
                 "start_min": st, "end_min": t,
-                "bat_dau": _work_minutes_to_dt(start_day, st),
-                "ket_thuc": _work_minutes_to_dt(start_day, t),
+                "bat_dau": work_minutes_to_dt(start_day, st),
+                "ket_thuc": work_minutes_to_dt(start_day, t),
             })
-        due = _due_in_work_minutes(start_day, o.ngay_giao)
+        due = due_in_work_minutes(start_day, o.ngay_giao)
         summary.append({
             "thu_tu": seq, "ma_lsx": o.ma_lsx,
             "ngay_giao": o.ngay_giao,
-            "hoan_thanh": _work_minutes_to_dt(start_day, t),
+            "hoan_thanh": work_minutes_to_dt(start_day, t),
             "tre_phut": max(0.0, t - due),
         })
 
