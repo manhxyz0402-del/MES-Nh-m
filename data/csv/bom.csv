@@ -1,13 +1,13 @@
 ma_san_pham,ma_vat_tu,dinh_muc,don_vi,ty_le_hao_hut_pct,nguon_tham_khao
-SP-001,VT-001,2.47,kg,3,"Ø40 × 250 mm × 7,85 g/cm³"
-SP-001,VT-002,0.01,lít,0,Ước lượng
-SP-001,VT-003,1,chiếc,0,
-SP-001,VT-004,0.05,thùng,0,20 trục/thùng
-SP-002,VT-001,3.16,kg,3,"Ø40 × 320 mm × 7,85 g/cm³"
-SP-002,VT-002,0.01,lít,0,Ước lượng
-SP-002,VT-003,1,chiếc,0,
-SP-002,VT-004,0.05,thùng,0,20 trục/thùng
-SP-003,VT-001,1.97,kg,3,"Ø40 × 200 mm × 7,85 g/cm³"
-SP-003,VT-002,0.01,lít,0,Ước lượng
-SP-003,VT-003,1,chiếc,0,
-SP-003,VT-004,0.05,thùng,0,20 trục/thùng
+SP-001,VT-001,0.3,kg,6,"Zador (tham khảo giấy carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-001,VT-002,0.015,kg,2,"Techbond (tham khảo keo dán bao bì); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-001,VT-003,0.002,kg,0,"Ocean Inks (tham khảo mực in thùng carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-001,VT-004,0.05,m,0,tesa (tham khảo băng keo dán thùng); định mức nhóm giả định; cần xác nhận mã VT-004 vì workbook ghi dây đai PP
+SP-002,VT-001,0.7,kg,6,"Zador (tham khảo giấy carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-002,VT-002,0.035,kg,2,"Techbond (tham khảo keo dán bao bì); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-002,VT-003,0.003,kg,0,"Ocean Inks (tham khảo mực in thùng carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-002,VT-004,0.08,m,0,tesa (tham khảo băng keo dán thùng); định mức nhóm giả định; cần xác nhận mã VT-004 vì workbook ghi dây đai PP
+SP-003,VT-001,1.1,kg,6,"Zador (tham khảo giấy carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-003,VT-002,0.055,kg,2,"Techbond (tham khảo keo dán bao bì); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-003,VT-003,0.008,kg,0,"Ocean Inks (tham khảo mực in thùng carton); định mức nhóm giả định, cần kiểm chứng bằng cân mẫu/phiếu xuất kho"
+SP-003,VT-004,0.1,m,0,tesa (tham khảo băng keo dán thùng); định mức nhóm giả định; cần xác nhận mã VT-004 vì workbook ghi dây đai PP

@@ -19,7 +19,7 @@ def station_free_at(ma_tram):
     return to_dt(r["t"]) if r and r["t"] else None
 
 
-def simulate_order(ma_lsx, start_ts, seed=None):
+def simulate_order(ma_lsx, start_ts, seed=None, setup_state=None):
     """Chạy lệnh qua toàn bộ các trạm. Trả về danh sách sự kiện đã sinh."""
     rnd = random.Random(seed)
     lsx = fetch_one("SELECT * FROM lenh_san_xuat WHERE ma_lsx = ?", (ma_lsx,))
@@ -28,13 +28,18 @@ def simulate_order(ma_lsx, start_ts, seed=None):
     route = P.get_routing(lsx["ma_san_pham"]).set_index("ma_tram")
     t = to_dt(start_ts)
     events = []
+    setup_state = setup_state if setup_state is not None else {}
     while (s := X.next_station(ma_lsx)) is not None:
         free = station_free_at(s)
         st = max(t, free) if free else t
         qty = X.input_quantity(ma_lsx, s)
         log_id = X.start_operation(ma_lsx, s, to_str(st))
-        dur = float(route.loc[s, "thoi_gian_chuan_bi_phut"] or 0) + \
-            qty * float(route.loc[s, "thoi_gian_chuan_phut"]) * rnd.uniform(1.0, 1.12)
+        setup = float(route.loc[s, "thoi_gian_chuan_bi_phut"] or 0)
+        if s == "T2" and "in flexo" in str(route.loc[s, "ten_cong_doan"]).lower():
+            if setup_state.get(s) == lsx["ma_san_pham"]:
+                setup = 0.0
+            setup_state[s] = lsx["ma_san_pham"]
+        dur = setup + qty * float(route.loc[s, "thoi_gian_chuan_phut"]) * rnd.uniform(1.0, 1.12)
         if rnd.random() < BREAKDOWN_PROB:
             stop = rnd.randint(10, 40)
             d0 = st + timedelta(minutes=rnd.uniform(0, dur))
@@ -57,4 +62,6 @@ def simulate_released(start_ts, seed=None):
     """Chạy lần lượt mọi lệnh Đã phát lệnh theo thứ tự ưu tiên."""
     orders = query_df("SELECT ma_lsx FROM lenh_san_xuat WHERE trang_thai = ? ORDER BY uu_tien, ma_lsx",
                       (P.DA_PHAT_LENH,))["ma_lsx"]
-    return {m: simulate_order(m, start_ts, None if seed is None else seed + i) for i, m in enumerate(orders)}
+    setup_state = {}
+    return {m: simulate_order(m, start_ts, None if seed is None else seed + i, setup_state)
+            for i, m in enumerate(orders)}

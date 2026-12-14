@@ -106,3 +106,63 @@ CREATE TABLE IF NOT EXISTS giao_dich_kho (
   id INTEGER PRIMARY KEY AUTOINCREMENT, ma_lo TEXT NOT NULL REFERENCES lo_vat_tu(ma_lo),
   loai TEXT NOT NULL CHECK (loai IN ('nhập','xuất')), so_luong REAL NOT NULL,
   ma_lsx TEXT REFERENCES lenh_san_xuat(ma_lsx), thoi_diem TEXT NOT NULL);
+
+-- ===== M11 Giữ kho vật tư cho lệnh sản xuất =====
+-- Lượng giữ kho không trừ tồn vật lý; tồn khả dụng = tồn vật lý - lượng đang giữ.
+CREATE TABLE IF NOT EXISTS giu_kho_vat_tu (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ma_lsx TEXT NOT NULL REFERENCES lenh_san_xuat(ma_lsx),
+  ma_lo TEXT NOT NULL REFERENCES lo_vat_tu(ma_lo),
+  ma_vat_tu TEXT NOT NULL REFERENCES vat_tu(ma_vat_tu),
+  so_luong_giu REAL NOT NULL CHECK (so_luong_giu > 0),
+  so_luong_da_xuat REAL NOT NULL DEFAULT 0 CHECK (so_luong_da_xuat >= 0 AND so_luong_da_xuat <= so_luong_giu),
+  trang_thai TEXT NOT NULL DEFAULT 'Đang giữ' CHECK (trang_thai IN ('Đang giữ','Đã xuất','Đã giải phóng')),
+  thoi_diem_giu TEXT NOT NULL,
+  thoi_diem_cap_nhat TEXT NOT NULL,
+  UNIQUE(ma_lsx, ma_lo)
+);
+CREATE INDEX IF NOT EXISTS idx_giu_kho_lot_status ON giu_kho_vat_tu(ma_lo, trang_thai);
+CREATE INDEX IF NOT EXISTS idx_giu_kho_order_status ON giu_kho_vat_tu(ma_lsx, trang_thai);
+
+-- ===== M12 QR Code truy xuất lệnh =====
+CREATE TABLE IF NOT EXISTS qr_lenh_san_xuat (
+  ma_lsx TEXT PRIMARY KEY REFERENCES lenh_san_xuat(ma_lsx),
+  qr_payload TEXT NOT NULL UNIQUE,
+  tao_luc TEXT NOT NULL
+);
+
+-- ===== M13 Ghi nhận phế phẩm và tái gia công =====
+CREATE TABLE IF NOT EXISTS phe_pham (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ma_lsx TEXT NOT NULL REFERENCES lenh_san_xuat(ma_lsx),
+  ma_tram TEXT NOT NULL REFERENCES tram(ma_tram),
+  ma_nhat_ky INTEGER UNIQUE REFERENCES nhat_ky_cong_doan(id),
+  ma_loi TEXT REFERENCES ma_loi(ma_loi),
+  so_luong INTEGER NOT NULL CHECK (so_luong > 0),
+  so_luong_thu_hoi INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_thu_hoi >= 0 AND so_luong_thu_hoi <= so_luong),
+  so_luong_loi_tai_gia_cong INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_loi_tai_gia_cong >= 0),
+  nguon_ghi_nhan TEXT NOT NULL DEFAULT 'Thủ công',
+  huong_xu_ly TEXT NOT NULL DEFAULT 'Chờ phân loại' CHECK (huong_xu_ly IN ('Chờ phân loại','Loại bỏ','Tái gia công')),
+  trang_thai TEXT NOT NULL DEFAULT 'Chờ phân loại',
+  ghi_chu TEXT,
+  thoi_diem TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_phe_pham_order_station ON phe_pham(ma_lsx, ma_tram, thoi_diem);
+
+CREATE TABLE IF NOT EXISTS tai_gia_cong (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ma_phe_pham INTEGER NOT NULL UNIQUE REFERENCES phe_pham(id),
+  ma_lsx TEXT NOT NULL REFERENCES lenh_san_xuat(ma_lsx),
+  ma_tram TEXT NOT NULL REFERENCES tram(ma_tram),
+  so_luong_ke_hoach INTEGER NOT NULL CHECK (so_luong_ke_hoach > 0),
+  so_luong_dat INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_dat >= 0),
+  so_luong_loi INTEGER NOT NULL DEFAULT 0 CHECK (so_luong_loi >= 0),
+  trang_thai TEXT NOT NULL DEFAULT 'Chờ thực hiện' CHECK (trang_thai IN ('Chờ thực hiện','Đang thực hiện','Hoàn thành')),
+  ma_nv TEXT REFERENCES nhan_vien(ma_nv),
+  ly_do TEXT,
+  thoi_diem_tao TEXT NOT NULL,
+  thoi_diem_bat_dau TEXT,
+  thoi_diem_ket_thuc TEXT,
+  CHECK (so_luong_dat + so_luong_loi <= so_luong_ke_hoach)
+);
+CREATE INDEX IF NOT EXISTS idx_tai_gia_cong_order_status ON tai_gia_cong(ma_lsx, trang_thai);

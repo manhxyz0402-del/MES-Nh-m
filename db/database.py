@@ -27,6 +27,7 @@ MASTER_TABLES = [
 TRANSACTION_TABLES = [
     "giao_dich_kho", "phieu_bao_tri", "dung_may", "kiem_tra_chat_luong", "nhat_ky_cong_doan",
     "phan_cong", "lich_su_trang_thai", "lenh_san_xuat",
+    "giu_kho_vat_tu", "qr_lenh_san_xuat", "phe_pham", "tai_gia_cong",
 ]
 
 
@@ -127,15 +128,44 @@ def insert_row(table, data, db_path=None):
     return execute(f"INSERT INTO {table} ({cols}) VALUES ({marks})", tuple(data.values()), db_path)
 
 
-def update_row(table, key_col, key, data, db_path=None):
+def _check_columns(table, columns):
+    """Kiểm tra tên cột trước khi đưa định danh SQL vào câu lệnh."""
     _check_table(table)
-    sets = ", ".join(f"{c} = ?" for c in data)
-    execute(f"UPDATE {table} SET {sets} WHERE {key_col} = ?", (*data.values(), key), db_path)
+    conn = get_conn()
+    try:
+        allowed = {row["name"] for row in conn.execute(f"PRAGMA table_info({table})").fetchall()}
+    finally:
+        conn.close()
+    invalid = [c for c in columns if c not in allowed]
+    if invalid:
+        raise ValueError(f"Cột không hợp lệ trong bảng {table}: {invalid}")
+
+
+def _key_parts(key_col, key):
+    columns = [key_col] if isinstance(key_col, str) else list(key_col)
+    values = [key] if len(columns) == 1 and not isinstance(key, (tuple, list)) else list(key)
+    if not columns or len(columns) != len(values):
+        raise ValueError("Số cột khóa và số giá trị khóa không khớp")
+    return columns, values
+
+
+def update_row(table, key_col, key, data, db_path=None):
+    """Cập nhật theo khóa đơn hoặc khóa ghép."""
+    if not data:
+        raise ValueError("Không có cột nào cần cập nhật")
+    keys, key_values = _key_parts(key_col, key)
+    _check_columns(table, list(data) + keys)
+    sets = ", ".join(f'"{c}" = ?' for c in data)
+    where = " AND ".join(f'"{c}" = ?' for c in keys)
+    execute(f'UPDATE "{table}" SET {sets} WHERE {where}', (*data.values(), *key_values), db_path)
 
 
 def delete_row(table, key_col, key, db_path=None):
-    _check_table(table)
-    execute(f"DELETE FROM {table} WHERE {key_col} = ?", (key,), db_path)
+    """Xóa theo khóa đơn hoặc khóa ghép."""
+    keys, key_values = _key_parts(key_col, key)
+    _check_columns(table, keys)
+    where = " AND ".join(f'"{c}" = ?' for c in keys)
+    execute(f'DELETE FROM "{table}" WHERE {where}', tuple(key_values), db_path)
 
 
 def _check_table(table):

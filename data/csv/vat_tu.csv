@@ -1,7 +1,7 @@
 ma_vat_tu,ten_vat_tu,loai,don_vi,ma_ncc_chinh,ton_toi_thieu,don_gia_vnd,nguon_tham_khao
-VT-001,"Thép tròn C45 Ø40, cây 6 m",nguyên liệu,kg,NCC-01,300,,Nhóm tự tìm bảng giá
-VT-002,Dầu chống gỉ,tiêu hao,lít,NCC-02,20,,Nhóm tự tìm bảng giá
-VT-003,Túi PE bọc trục,bao bì,chiếc,NCC-03,500,,Nhóm tự tìm bảng giá
-VT-004,Thùng carton 20 trục,bao bì,thùng,NCC-03,50,,Nhóm tự tìm bảng giá
-VT-005,Mảnh dao tiện,tiêu hao,chiếc,NCC-02,20,,Catalog hãng dụng cụ cắt
-VT-006,Dao phay ngón Ø8,tiêu hao,chiếc,NCC-02,5,,Catalog hãng dụng cụ cắt
+VT-001,Giấy cuộn kraft định lượng 150 g/m²,nguyên liệu,kg,NCC-01,1000,,Zador (tham khảo giấy carton); chưa có báo giá hoặc chứng từ mua hàng trong hồ sơ gửi
+VT-002,Keo tinh bột dán sóng,tiêu hao,kg,NCC-02,100,,Techbond (tham khảo keo dán bao bì); chưa có báo giá hoặc chứng từ mua hàng trong hồ sơ gửi
+VT-003,Mực in flexo gốc nước,tiêu hao,kg,NCC-02,30,,Ocean Inks (tham khảo mực in thùng carton); chưa có báo giá hoặc chứng từ mua hàng trong hồ sơ gửi
+VT-004,Dây đai PP,bao bì,m,NCC-03,1000,,CẦN XÁC NHẬN: workbook CD07 ghi Dây đai PP/NCC-03; tài liệu định mức mới ghi băng keo/tesa. Giữ tên trong workbook cho đến khi nhóm xác nhận.
+VT-005,Bản in flexo (khuôn in),tiêu hao,tấm,NCC-02,2,,Chưa có nguồn cụ thể trong hai tài liệu mới; cần catalog hoặc phiếu cấp phát/kho
+VT-006,Dao bế dự phòng,tiêu hao,bộ,NCC-02,1,,Chưa có nguồn cụ thể trong hai tài liệu mới; cần catalog hoặc phiếu cấp phát/kho
