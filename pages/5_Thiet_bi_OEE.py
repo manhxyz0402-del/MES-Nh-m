@@ -6,8 +6,11 @@ import streamlit as st
 
 from db.database import query_df
 from services import equipment as E
+from ui import require_role
 
-st.title("Thiết bị OEE")
+st.set_page_config(page_title="Thiết bị OEE", layout="wide")
+require_role("Tổ trưởng ca")
+st.title("M6 Thiết bị và OEE")
 
 # ---------- OEE theo trạm ----------
 st.subheader("OEE theo trạm")
