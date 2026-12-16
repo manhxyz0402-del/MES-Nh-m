@@ -74,3 +74,6 @@ Xem `docs/HUONG_DAN_CHAY_VA_PHAN_QUYEN.md` để biết hướng dẫn thao tác
 ### Migration CSDL
 
 Khi mở ứng dụng với `data/mes.db` cũ, thanh điều hướng chạy `db.init_db()` để bổ sung các bảng `giu_kho_vat_tu`, `qr_lenh_san_xuat`, `phe_pham`, `tai_gia_cong` bằng `CREATE TABLE IF NOT EXISTS`. Migration này không xóa các bảng giao dịch hiện có.
+
+
+> **Lưu ý CSDL:** Bản ZIP sạch không kèm `data/mes.db` để tránh dùng nhầm SQLite cũ (ví dụ dữ liệu trục bậc). Khi chạy lần đầu, ứng dụng tự tạo CSDL từ các CSV CD07 trong `data/csv/`. Nếu dùng thư mục cũ, sao lưu và khởi tạo lại CSDL từ CSV theo `docs/HUONG_DAN_KHAC_PHUC_SAI_DU_LIEU.md`.

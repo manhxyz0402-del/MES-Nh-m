@@ -1,5 +1,6 @@
 """Thành phần giao diện dùng chung: chọn vai trò, kiểm tra quyền, khởi tạo CSDL."""
 import os
+import csv
 import streamlit as st
 from db import database as db
 
@@ -25,6 +26,27 @@ ROLE_PAGES = {
 def _switch_to_manager():
     """Callback chuyển nhanh sang vai trò có quyền xem toàn bộ trang."""
     st.session_state["vai_tro"] = "Quản đốc"
+
+
+def _master_data_csv_mismatch():
+    """Phát hiện CSDL SQLite có danh mục sản phẩm khác CSV hiện hành; không tự ý ghi đè."""
+    csv_path = os.path.join(db.CSV_DIR, "san_pham.csv")
+    try:
+        with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        csv_items = {
+            (str(row.get("ma_san_pham", "")).strip(), str(row.get("ten_san_pham", "")).strip())
+            for row in rows
+        }
+        db_df = db.query_df("SELECT ma_san_pham, ten_san_pham FROM san_pham")
+        db_items = {
+            (str(row.ma_san_pham).strip(), str(row.ten_san_pham).strip())
+            for row in db_df.itertuples(index=False)
+        }
+        return bool(csv_items) and csv_items != db_items
+    except Exception:
+        # Không chặn ứng dụng chỉ vì không đọc được tệp kiểm tra.
+        return False
 
 
 def sidebar():
@@ -53,6 +75,14 @@ def sidebar():
         # Migration nhẹ, tương thích DB cũ: CREATE TABLE IF NOT EXISTS bổ sung
         # các bảng giữ kho, QR và tái gia công mà không xóa giao dịch hiện có.
         db.init_db()
+
+    if _master_data_csv_mismatch():
+        st.sidebar.warning(
+            "CSDL SQLite hiện tại khác danh mục sản phẩm trong data/csv/san_pham.csv. "
+            "Ứng dụng đang hiển thị dữ liệu từ data/mes.db, không đọc trực tiếp CSV ở mỗi lần mở. "
+            "Sao lưu data/mes.db rồi đăng nhập vai trò Quản trị hệ thống và chọn "
+            "'Khởi tạo lại CSDL từ CSV' để đồng bộ. Thao tác này xóa dữ liệu giao dịch hiện có."
+        )
 
     if role == "Quản trị hệ thống":
         st.sidebar.divider()
