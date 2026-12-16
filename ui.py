@@ -1,16 +1,17 @@
 """Thành phần giao diện dùng chung: chọn vai trò, kiểm tra quyền, khởi tạo CSDL."""
 import os
 import csv
+import inspect
 import streamlit as st
 from db import database as db
 
 ROLES = [
-    "Quản đốc",
     "Quản trị hệ thống",
     "Kế hoạch viên",
     "Tổ trưởng ca",
     "Công nhân vận hành",
     "Nhân viên QC",
+    "Quản đốc",
 ]
 
 ROLE_PAGES = {
@@ -21,11 +22,6 @@ ROLE_PAGES = {
     "Nhân viên QC": ["Chất lượng"],
     "Quản đốc": ["Tất cả các trang"],
 }
-
-
-def _switch_to_manager():
-    """Callback chuyển nhanh sang vai trò có quyền xem toàn bộ trang."""
-    st.session_state["vai_tro"] = "Quản đốc"
 
 
 def _master_data_csv_mismatch():
@@ -49,25 +45,26 @@ def _master_data_csv_mismatch():
         return False
 
 
-def sidebar():
-    """Thanh bên chung; Quản đốc là vai trò mặc định để xem được toàn hệ thống."""
-    if "vai_tro" not in st.session_state:
-        st.session_state["vai_tro"] = "Quản đốc"
-    st.sidebar.selectbox(
+def _called_from_pages():
+    """True nếu đang chạy một trang trong thư mục pages/ (mọi trang trừ app)."""
+    return any(
+        os.path.basename(os.path.dirname(frame.filename)) == "pages"
+        for frame in inspect.stack(0)
+    )
+
+
+def sidebar(allowed=None):
+    """Thanh bên chung: người dùng chọn vai trò để mở trang tương ứng."""
+    # Gán lại để Streamlit giữ vai trò đã chọn khi chuyển trang.
+    if "vai_tro" in st.session_state:
+        st.session_state["vai_tro"] = st.session_state["vai_tro"]
+    role = st.sidebar.selectbox(
         "Vai trò đăng nhập",
         ROLES,
+        index=None,
+        placeholder="-- Chọn vai trò --",
         key="vai_tro",
-        help="Vai trò dùng để mô phỏng phân quyền người dùng MES theo tài liệu thực hành.",
     )
-    role = st.session_state.get("vai_tro", "Quản đốc")
-    if role != "Quản đốc":
-        st.sidebar.button(
-            "Chuyển nhanh sang Quản đốc",
-            use_container_width=True,
-            on_click=_switch_to_manager,
-            help="Quản đốc có thể xem tất cả sáu trang MES.",
-        )
-    st.sidebar.caption("Trang được phép: " + ", ".join(ROLE_PAGES.get(role, [])))
 
     if not os.path.exists(db.db_file()):
         db.reset_db()
@@ -85,24 +82,23 @@ def sidebar():
         )
 
     if role == "Quản trị hệ thống":
-        st.sidebar.divider()
         if st.sidebar.button("Khởi tạo lại CSDL từ CSV", use_container_width=True):
             n = db.reset_db()
             st.sidebar.success(f"Đã nạp {sum(n.values())} dòng vào {len(n)} bảng.")
             st.rerun()
 
+    if role is None and _called_from_pages():
+        prefix = f"Trang này dành cho: {', '.join(allowed)}. " if allowed else ""
+        st.warning(prefix + "Hãy chọn vai trò ở thanh bên.")
+        st.stop()
+
 
 def require_role(*allowed):
     """Chặn trang theo Bảng 6.13; Quản đốc được quyền xem toàn bộ."""
-    sidebar()
-    role = st.session_state.get("vai_tro", "Quản đốc")
+    sidebar(allowed)
+    role = st.session_state["vai_tro"]
     if role not in allowed and role != "Quản đốc":
-        st.warning(
-            f"Trang này dành cho: {', '.join(allowed)}. "
-            "Hãy đổi vai trò ở thanh bên. Quản đốc có thể xem tất cả các trang."
-        )
-        if role == "Quản trị hệ thống":
-            st.info("Quản trị hệ thống chỉ quản lý Dữ liệu nền. Để kiểm tra toàn bộ MES, chọn vai trò Quản đốc.")
+        st.warning(f"Trang này dành cho: {', '.join(allowed)}. Hãy đổi vai trò ở thanh bên.")
         st.stop()
     return role
 
